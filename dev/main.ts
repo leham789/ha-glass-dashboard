@@ -28,7 +28,7 @@ add('around', 'glass-around', {
   printer_task: 'sensor.p1s_task_name',
   printer_name: 'P1S',
 });
-add('rooms', 'glass-rooms', {});
+add('rooms', 'glass-rooms', { favourites: ['living_room', 'office', 'bedroom'] });
 add('menu', 'glass-menu', {
   home_path: location.pathname,
   rooms_path: '/dev/living_room',

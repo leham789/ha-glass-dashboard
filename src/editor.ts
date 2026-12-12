@@ -94,27 +94,29 @@ type ListItemField = { label: string; required?: boolean; selector: Record<strin
  * A list editor (HA's object selector): each item a row you can reorder,
  * open as a small form, or remove, and + Add. `labelField` names each row.
  * `entityShorthand`: items that are just an entity id stay plain strings in
- * the YAML (switches, scenes), and the form sees { entity }.
+ * the YAML (switches, scenes), and the form sees { entity }. `shorthand` does
+ * the same for another field (e.g. 'area').
  */
 export function listField(
   name: string,
   label: string,
   fields: Record<string, ListItemField>,
-  opts: { labelField: string; descriptionField?: string; required?: boolean; entityShorthand?: boolean },
+  opts: { labelField: string; descriptionField?: string; required?: boolean; entityShorthand?: boolean; shorthand?: string },
 ): FormField {
+  const key = opts.shorthand ?? (opts.entityShorthand ? 'entity' : undefined);
   return {
     name,
     label,
     required: opts.required,
     selector: { object: { multiple: true, label_field: opts.labelField, description_field: opts.descriptionField, fields } },
-    ...(opts.entityShorthand
+    ...(key
       ? {
-          toForm: (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? { entity: x } : x)) : v),
+          toForm: (v: unknown) => (Array.isArray(v) ? v.map((x) => (typeof x === 'string' ? { [key]: x } : x)) : v),
           fromForm: (v: unknown) =>
             Array.isArray(v)
               ? v
-                  .filter((x) => x && (x as { entity?: string }).entity)
-                  .map((x) => (Object.values(x).filter((y) => y !== '' && y !== undefined).length === 1 ? (x as { entity: string }).entity : x))
+                  .filter((x) => x && (x as Record<string, unknown>)[key])
+                  .map((x) => (Object.values(x).filter((y) => y !== '' && y !== undefined).length === 1 ? (x as Record<string, unknown>)[key] : x))
               : v,
         }
       : {}),

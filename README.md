@@ -125,8 +125,11 @@ security_path: /glass/security
 
 Every area in your home as a room tile, grouped by floor with a Down / Up / Outside style switcher. It reads your Home Assistant areas and floors, so new rooms appear on their own. There's nothing to set up.
 
+Add `favourites` to put a **Favourites** tab first, with those rooms in the order you list them.
+
 ```yaml
 type: custom:glass-rooms
+favourites: [living_room, office, bedroom]   # optional
 exclude_areas: [server_room]   # optional
 room_path: /glass/{area}       # optional: open a view per room
 ```

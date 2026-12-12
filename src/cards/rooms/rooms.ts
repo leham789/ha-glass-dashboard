@@ -15,6 +15,8 @@ import './rooms-editor.js';
 export interface RoomsConfig extends LovelaceCardConfig {
   title?: string;
   exclude_areas?: string[];
+  /** Areas for a Favourites tab, shown first, in this order. */
+  favourites?: string[];
   /** A view to open per room, with {area} replaced by the area id, e.g. "/glass/{area}". */
   room_path?: string;
 }
@@ -26,11 +28,13 @@ interface FloorTab {
 }
 
 const NO_FLOOR = '__none__';
+const FAVOURITES = '__favourites__';
 const STORAGE_KEY = 'glass-rooms-floor';
 
 /**
  * Home's Rooms section: every HA area as a room tile, grouped by HA floor
  * with a switcher. Nothing to set up; new areas and floors appear on their own.
+ * `favourites` adds a Favourites tab first, its rooms in the order given.
  */
 @customElement('glass-rooms')
 export class GlassRooms extends GlassElement {
@@ -84,14 +88,15 @@ export class GlassRooms extends GlassElement {
   render() {
     if (!this.config || !this.hass) return nothing;
     const hass = this.hass;
-    const tabs = floorTabs(hass, this.config.exclude_areas ?? []);
+    const tabs = floorTabs(hass, this.config.exclude_areas ?? [], this.config.favourites ?? []);
     if (!tabs.length) return html`<p class="empty">No areas yet. Add some in Settings › Areas.</p>`;
     const current = tabs.find((t) => t.id === this.floor) ?? tabs[0];
-    // Rooms pinned from Room options come first.
+    // Rooms pinned from Room options come first; Favourites keep the order they were given.
     const pinned = prefs().pinned;
-    const areas = [...current.areas].sort(
-      (a, b) => Number(pinned.includes(b.area_id)) - Number(pinned.includes(a.area_id)),
-    );
+    const areas =
+      current.id === FAVOURITES
+        ? current.areas
+        : [...current.areas].sort((a, b) => Number(pinned.includes(b.area_id)) - Number(pinned.includes(a.area_id)));
     const rooms = areas.map((a) => roomSummary(hass, a.area_id, prefs().hidden[a.area_id]));
     this.watched = rooms.flatMap((r) => r.watch);
     const path = this.config.room_path;
@@ -163,8 +168,11 @@ export class GlassRooms extends GlassElement {
   ];
 }
 
-/** HA floors in level order (lowest first), each with its areas; areas without a floor go last. */
-function floorTabs(hass: HomeAssistant, exclude: string[]): FloorTab[] {
+/**
+ * Favourites first (if set), then HA floors in level order (lowest first), each
+ * with its areas; areas without a floor go last.
+ */
+function floorTabs(hass: HomeAssistant, exclude: string[], favourites: string[]): FloorTab[] {
   const areas = Object.values(hass.areas ?? {}).filter((a) => !exclude.includes(a.area_id));
   const floors = Object.values(hass.floors ?? {}).sort(
     (a, b) => (a.level ?? Number.MAX_SAFE_INTEGER) - (b.level ?? Number.MAX_SAFE_INTEGER),
@@ -176,6 +184,8 @@ function floorTabs(hass: HomeAssistant, exclude: string[]): FloorTab[] {
   }));
   const loose = areas.filter((a) => !a.floor_id || !hass.floors?.[a.floor_id]);
   if (loose.length) tabs.push({ id: NO_FLOOR, label: tabs.length ? 'Other' : 'All', areas: loose });
+  const favs = favourites.map((id) => hass.areas?.[id]).filter((a): a is AreaRegistryEntry => !!a);
+  if (favs.length) tabs.unshift({ id: FAVOURITES, label: 'Favourites', areas: favs });
   return tabs.filter((t) => t.areas.length);
 }
 
