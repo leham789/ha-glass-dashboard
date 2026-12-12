@@ -372,6 +372,10 @@ export class GlassTile extends LitElement {
     .small .foot {
       gap: 0;
     }
+    /* The words take the tile's full width, not their own, so a long name ends in "…" at the edge. */
+    .tile:not(.row) .foot {
+      align-self: stretch;
+    }
     .name {
       display: block;
       font-size: var(--glass-text-tile-title);

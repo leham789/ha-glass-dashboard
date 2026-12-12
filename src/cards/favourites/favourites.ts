@@ -235,12 +235,17 @@ export class GlassFavourites extends GlassElement {
       h2 {
         ${heading}
       }
-      /* Runs to the screen's edges, so the next tile peeks in and the row reads as one that scrolls sideways. */
+      /* Runs to the screen's edges, so the next tile peeks in and the row reads as one that scrolls sideways.
+         A scroller clips what spills out of it, so it reaches 16 above and 40 below the tiles (and gives the
+         space back) for a lit tile's glow. Where the row stops short of the screen (a computer), its ends fade
+         out across the edge gap rather than cutting a tile in half. */
       .tiles {
         display: flex;
         gap: 12px;
-        margin: 0 calc(-1 * var(--glass-space-edge));
-        padding: 0 var(--glass-space-edge);
+        margin: -16px calc(-1 * var(--glass-space-edge)) -40px;
+        padding: 16px var(--glass-space-edge) 40px;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 var(--glass-space-edge), #000 calc(100% - var(--glass-space-edge)), transparent);
+        mask-image: linear-gradient(to right, transparent, #000 var(--glass-space-edge), #000 calc(100% - var(--glass-space-edge)), transparent);
         overflow-x: auto;
         scrollbar-width: none;
         scroll-snap-type: x mandatory;
@@ -261,6 +266,8 @@ export class GlassFavourites extends GlassElement {
         margin: 0;
         padding: 0;
         overflow: visible;
+        -webkit-mask-image: none;
+        mask-image: none;
       }
       :host([narrow]) .tiles glass-tile {
         width: auto;
