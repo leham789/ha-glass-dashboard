@@ -19,4 +19,4 @@ How the cards talk to Home Assistant, and quirks worth knowing.
 
 ## HACS
 
-- Refresh and update a repository over the websocket with `hacs/repository/refresh`, then `hacs/repository/download`. See [releasing.md](releasing.md).
+- Refresh and update a repository over the websocket with `marketplace/repository/refresh`, then `marketplace/repository/install` (HACS became Marketplace in 2026.12; the old `hacs/...` commands are gone). See [releasing.md](releasing.md).

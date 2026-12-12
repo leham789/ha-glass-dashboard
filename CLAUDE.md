@@ -24,7 +24,7 @@ Decisions he's made on the canvas (sizes, colours, states, navigation): [docs/de
 
 ## Design canvas
 
-- https://claude.ai/artifact/VRZ7zCC8EHgBGCy5hAT4tP. Pages: **Designs** (screens and pop-ups; the old Components and Card Library frames were removed 2026-11-06, local copies in `design/retired/`), **Design system** (the foundation frames) and **Library**. Liam removed the Dark Mode page on 2026-11-01; each Library board shows dark itself.
+- https://claude.ai/artifact/MT3Z6yXdrtyPVcNdM7iokF (moved here from Liam's old account on 2026-12-12; the old canvas and its copy are retired, never use them). Pages: **Designs** (screens and pop-ups; the old Components and Card Library frames were removed 2026-11-06, local copies in `design/retired/`), **Design system** (the foundation frames) and **Library**. Liam removed the Dark Mode page on 2026-11-01; each Library board shows dark itself.
 - **Library page** (being built): **parts on top** (row at y 0, titled "Parts") and **cards below** (row at y 7000, titled "Cards" at 6700). If a part board grows past about 6000 high, move the cards row down. Every board is `Lib<Name>.dc.html`, 1712px wide, on dummy data taken from the live code, titled "<Name> · part(s)" or "<Name> · card".
 - **Part boards** are lighter than card boards: the part in light and dark, then for each part its looks or states, sizes, and a "Used in" line naming the cards that show it; then Build notes. A part that has a setting on its cards (e.g. the Light row's `light_fill`) also gets its choices pictured side by side and a Settings section (HA editor and YAML), as card boards do. Settings always go last, just above Build notes. Draw fields closed, as the card boards do; never an open dropdown. In a `.fact`, wrap text that contains `<code>` in a `<span>`, or each piece lands on its own line. Bigger parts get their own board; small ones share one (`LibChips`, Chips and pills, is the template). All parts now have boards (2026-11-02).
 - **Card boards** have these sections, in order:
@@ -68,7 +68,7 @@ Decisions he's made on the canvas (sizes, colours, states, navigation): [docs/de
 - `design/` mirrors every frame, locally only (gitignored). Copy changed frames there after publishing.
 - `quiet_hours` is drawn as a list editor (sensor type or sensor, hours, + Add), not a raw YAML field. Every board with the option shows it this way.
 - Icons come only from `src/icons.ts` (Lucide). Use the same paths on the canvas.
-- **Comments:** make the change, publish, reply in the thread, and write one short line in the chat. Don't resolve threads; Liam does. The canvas belongs to Liam's other Claude account: if a session can't reply in threads, make the change and say so in the chat.
+- **Comments:** make the change, publish, reply in the thread, and write one short line in the chat. Don't resolve threads; Liam does. If canvas calls fail with "caller org does not match owner org", Claude Code is signed in to a different org from the canvas: tell Liam, never work from a copy.
 
 ## Home Assistant
 

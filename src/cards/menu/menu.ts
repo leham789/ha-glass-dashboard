@@ -48,6 +48,32 @@ export class GlassMenu extends GlassElement {
   /** Re-fits the pill if the current item changes size (e.g. once the font loads). */
   private fit = new ResizeObserver(() => this.placePill());
   private fitted?: HTMLElement;
+  /**
+   * The floating menu is fixed to the window, but centres on the cards' column, not
+   * the window: on a computer HA's sidebar takes the left of the window. Watches this
+   * card and the boxes around it, which change size when the sidebar opens or closes.
+   */
+  private centring = new ResizeObserver(() => this.centre());
+
+  private centre = () => {
+    const box = this.getBoundingClientRect();
+    if (!box.width) return; // a view HA keeps hidden
+    this.style.setProperty('--glass-menu-centre', `${box.left + box.width / 2}px`);
+  };
+
+  /** The boxes this card sits in, through HA's shadow roots, up to its view (or the page). */
+  private holders(): Element[] {
+    const out: Element[] = [];
+    let node: Node | null = this.parentNode;
+    while (node) {
+      if (node instanceof Element) {
+        out.push(node);
+        if (/^hui-.*view$/.test(node.localName) || node === document.body) break;
+      }
+      node = node instanceof ShadowRoot ? node.host : node.parentNode;
+    }
+    return out;
+  }
 
   static getConfigElement() {
     return document.createElement('glass-menu-editor');
@@ -76,6 +102,9 @@ export class GlassMenu extends GlassElement {
     window.addEventListener('location-changed', this.onLocation);
     window.addEventListener('popstate', this.onLocation);
     this.onLocation();
+    this.centring.observe(this);
+    for (const holder of this.holders()) this.centring.observe(holder);
+    window.addEventListener('resize', this.centre);
     // HA keeps views it has shown: coming back to one puts this menu back without re-rendering it.
     if (this.hasUpdated) this.updateComplete.then(() => this.placePill());
   }
@@ -85,6 +114,8 @@ export class GlassMenu extends GlassElement {
     window.removeEventListener('popstate', this.onLocation);
     this.fit.disconnect();
     this.fitted = undefined;
+    this.centring.disconnect();
+    window.removeEventListener('resize', this.centre);
     super.disconnectedCallback();
   }
 
@@ -236,7 +267,7 @@ export class GlassMenu extends GlassElement {
       nav.floating {
         position: fixed;
         z-index: 5;
-        left: 50%;
+        left: var(--glass-menu-centre, 50%);
         transform: translateX(-50%);
         bottom: calc(16px + env(safe-area-inset-bottom, 0px));
         width: calc(100% - 2 * var(--glass-space-edge));
